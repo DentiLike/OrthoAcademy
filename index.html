@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c1620">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OrthoCriteria · Dentilike</title>
+<style>
+  :root{
+    --ink:#0c1620;--ink-2:#111f2c;--ink-3:#16293a;--line:#24405a;
+    --trace:#4fd1c5;--trace-dim:#2b6f6a;--amber:#f0b45b;
+    --text:#e8f1f7;--muted:#7f97ab;--muted-2:#5c748a;
+    --ok:#5ad19a;--warn:#f0b45b;--danger:#e9748a;--radius:14px;
+    --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(900px 600px at 85% -10%, rgba(79,209,197,.06), transparent 60%),radial-gradient(700px 500px at -5% 110%, rgba(240,180,91,.05), transparent 55%),var(--ink);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:840px;margin:0 auto;padding:18px 18px 90px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--trace),#2f8f96);display:grid;place-items:center;color:#04141a;font-weight:800;font-size:16px;box-shadow:0 0 0 1px rgba(79,209,197,.35),0 8px 22px -12px rgba(79,209,197,.7)}
+  .brand .t1{font-weight:700;letter-spacing:.3px}.brand .t2{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+  .tbtns{display:flex;gap:8px;align-items:center}
+  .lnk{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:transparent;cursor:pointer}
+  .lnk:hover{color:var(--text);border-color:var(--trace-dim)}
+  .lnk.install{color:var(--trace);border-color:var(--trace-dim);display:none}
+
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--trace);opacity:.85}
+  h1{font-size:27px;line-height:1.15;margin:8px 0 8px;letter-spacing:-.4px}
+  h2{font-size:19px;margin:0 0 12px;letter-spacing:-.2px}
+  .lead{color:var(--muted);font-size:15px}
+  p{margin:0 0 14px}strong{color:#fff}.em{color:var(--trace)}
+  section.block{margin:30px 0}.num{font-family:var(--mono);color:var(--trace);font-size:13px;margin-right:8px}
+  .btn{appearance:none;border:none;cursor:pointer;font-family:var(--sans);font-weight:600;border-radius:11px;padding:13px 22px;font-size:14.5px;transition:.15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(135deg,var(--trace),#2f8f96);color:#04141a;box-shadow:0 10px 28px -12px rgba(79,209,197,.8)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn-ghost:hover{color:var(--text);border-color:var(--trace-dim)}
+  .view{display:none}.view.active{display:block}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:22px}
+  @media(max-width:720px){.cards{grid-template-columns:1fr}}
+  .mcard{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:20px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:8px}
+  .mcard:hover{border-color:var(--trace);transform:translateY(-2px)}
+  .mcard .ic{width:42px;height:42px;border-radius:11px;background:rgba(79,209,197,.1);border:1px solid var(--trace-dim);display:grid;place-items:center;color:var(--trace);font-size:20px;margin-bottom:4px}
+  .mcard .ti{font-weight:700;font-size:15px}.mcard .de{color:var(--muted);font-size:12.8px;line-height:1.5}
+  .mcard .tag{margin-top:auto;font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--muted-2);text-transform:uppercase;padding-top:8px}
+
+  .card{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius)}
+  .rule{border:1px solid var(--trace-dim);background:rgba(79,209,197,.06);border-radius:14px;padding:18px 20px;margin:16px 0}
+  .rule .k{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--trace);text-transform:uppercase;margin-bottom:8px}.rule p{font-size:15.5px;margin:0;color:#dff4f1}
+  .callout{border-left:3px solid var(--amber);background:rgba(240,180,91,.06);border-radius:0 10px 10px 0;padding:13px 15px;margin:14px 0;font-size:13.8px;color:#f3ddb4}.callout b{color:#fff}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.cols{grid-template-columns:1fr}}
+  .col{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .col.up{border-color:rgba(233,116,138,.35)}.col.down{border-color:rgba(90,209,154,.35)}
+  .col h3{margin:0 0 10px;font-size:14px}.col.up h3{color:var(--danger)}.col.down h3{color:var(--ok)}
+  .col ul{margin:0;padding-left:18px}.col li{margin:0 0 7px;font-size:13px;color:#d6e3ec}
+  .ladder{display:flex;flex-direction:column;gap:10px;margin:6px 0}
+  .rung{display:flex;gap:12px;align-items:flex-start;background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .rung .lvl{flex:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:5px 9px;border-radius:7px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;margin-top:2px}
+  .rung.r1 .lvl{color:var(--ok);border-color:rgba(90,209,154,.4)}.rung.r2 .lvl{color:var(--trace);border-color:rgba(79,209,197,.4)}
+  .rung.r3 .lvl{color:var(--amber);border-color:rgba(240,180,91,.4)}.rung.r4 .lvl{color:var(--danger);border-color:rgba(233,116,138,.45)}
+  .rung .d{font-size:13.5px}.rung .d b{color:#fff}
+
+  /* Refuerzo (quiz) */
+  .exhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+  .dchip{font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+  .qprogress{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}.qprogress .b{height:100%;background:linear-gradient(90deg,var(--trace-dim),var(--trace));width:0;transition:width .3s}
+  .qtext{font-size:16.5px;font-weight:600;margin-bottom:14px;line-height:1.45}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .o{text-align:left;background:var(--ink-3);border:1px solid var(--line);border-radius:11px;padding:13px 15px;cursor:pointer;transition:.15s;color:var(--text);font-family:var(--sans);font-size:14px;display:flex;gap:11px;align-items:center;width:100%}
+  .o:hover{border-color:var(--trace);background:#1a3143}
+  .o.correct{border-color:var(--ok);background:rgba(90,209,154,.12)}.o.wrong{border-color:var(--danger);background:rgba(233,116,138,.12)}
+  .o[disabled]{cursor:default}.o .k{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;width:24px;height:24px;display:grid;place-items:center;flex:none}
+  .fb{margin-top:14px;padding:13px 15px;border-radius:10px;font-size:13.4px;display:none;line-height:1.55}.fb.show{display:block}
+  .fb.good{background:rgba(90,209,154,.08);border:1px solid rgba(90,209,154,.35);color:#bfeeda}
+  .fb.bad{background:rgba(233,116,138,.08);border:1px solid rgba(233,116,138,.35);color:#f4c3cd}.fb b{color:#fff}
+  .exfoot{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+  .scorehero{text-align:center;padding:8px 0 12px}.scorehero .pct{font-size:38px;font-weight:800;letter-spacing:-1px;color:var(--trace)}
+  .bars{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+  .bar{background:var(--ink-3);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .bar .h{display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px}.bar .h b{color:#fff}.bar .h .sc{font-family:var(--mono);color:var(--muted);font-size:11px}
+  .track{height:7px;border-radius:4px;background:var(--line);overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--trace-dim),var(--trace));width:0;transition:width .7s}
+  .rf{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border:1px solid rgba(240,180,91,.3);background:rgba(240,180,91,.05);border-radius:10px;margin-bottom:9px;font-size:13px}
+  .rf .dot2{width:7px;height:7px;border-radius:50%;background:var(--warn);margin-top:6px;flex:none}.rf b{color:#fff}
+  .ref{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.5}.ref i{color:#bfe6e2}
+
+  /* Casos */
+  .case-grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}@media(max-width:820px){.case-grid{grid-template-columns:1fr}}
+  .patient{padding:16px}.patient .pname{font-weight:700;font-size:15px}.patient .badge{display:inline-block;margin:6px 0 12px;font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--trace);border:1px solid var(--trace-dim);border-radius:6px;padding:3px 8px}
+  .fieldrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}.fieldrow span:first-child{color:var(--muted)}.fieldrow b{font-family:var(--mono);font-size:12.5px;text-align:right}
+  .stage{padding:20px}
+  .pips{display:flex;gap:8px;align-items:center;margin-bottom:16px}.pip{width:32px;height:5px;border-radius:3px;background:var(--line)}.pip.active{background:var(--trace)}.pip.done{background:var(--trace-dim)}
+  .steplabel{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-left:6px}
+  .question{font-size:17px;font-weight:600;margin:4px 0 4px}.context{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .opt{text-align:left;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:15px 16px;cursor:pointer;transition:.15s;display:flex;gap:13px;align-items:flex-start;color:var(--text);font-family:var(--sans);width:100%;margin-bottom:11px}
+  .opt:hover{border-color:var(--trace);background:#1a3143;transform:translateY(-1px)}
+  .opt .ico{flex:none;width:36px;height:36px;border-radius:9px;background:rgba(79,209,197,.1);display:grid;place-items:center;color:var(--trace);border:1px solid var(--trace-dim)}
+  .opt .ti{font-weight:600;font-size:14px;margin-bottom:2px}.opt .de{color:var(--muted);font-size:12.5px;line-height:1.45}
+  .opt .cost{font-family:var(--mono);font-size:11px;color:var(--amber);border:1px solid rgba(240,180,91,.4);border-radius:5px;padding:1px 6px;margin-left:6px}
+  .opt .consequence{margin-top:8px;font-size:12px;line-height:1.5;color:#f2c9a0;background:rgba(240,180,91,.06);border-left:2px solid var(--amber);border-radius:0 6px 6px 0;padding:8px 10px}
+  .opt .tag-mini{margin-top:8px;display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--muted-2);border:1px solid var(--line);border-radius:5px;padding:2px 7px;text-transform:uppercase}
+  .crumbs{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:12px}.crumbs span{color:var(--trace)}
+  .overlay{position:fixed;inset:0;background:rgba(4,10,16,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.overlay.show{display:flex}
+  .modal{background:var(--ink-2);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:26px}
+  .route{background:var(--ink-3);border:1px solid var(--line);border-radius:10px;padding:6px 14px;margin:12px 0}
+  .rstep{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}.rstep:last-child{border-bottom:none}
+  .rstep .rn{font-family:var(--mono);color:var(--trace);font-size:12px;margin-top:2px;flex:none}
+  .rstep b{color:#fff;font-size:13.5px}.rnote{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.5}
+  .congrats{font-size:14px;color:#cfe0ea;margin:2px 0 12px}
+  .cmtlabel{display:block;font-size:11.5px;color:var(--muted);margin:14px 0 6px;font-family:var(--mono);letter-spacing:.5px}
+  .cmt{width:100%;min-height:60px;background:var(--ink-3);border:1px solid var(--line);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:13.5px;padding:10px 12px;resize:vertical}.cmt:focus{outline:none;border-color:var(--trace-dim)}
+
+  .acase{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+  .acase .cn{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between}
+  .acase .demand{color:var(--amber)}.acase .sc{font-size:14.5px;margin-bottom:12px;color:#eaf3f8}
+  .qprompt{font-size:12.5px;color:var(--muted);margin-bottom:9px;font-family:var(--mono)}
+  .averdict{margin-top:12px;display:none;padding:13px 15px;border-radius:10px;font-size:13.5px;line-height:1.5}.averdict.show{display:block}
+  .averdict .badge{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:6px;margin-bottom:7px}
+  .averdict.cap{background:rgba(79,209,197,.08);border:1px solid rgba(79,209,197,.35)}.averdict.cap .badge{background:rgba(79,209,197,.15);color:var(--trace)}
+  .averdict.conv{background:rgba(240,180,91,.07);border:1px solid rgba(240,180,91,.35)}.averdict.conv .badge{background:rgba(240,180,91,.15);color:var(--amber)}
+  .averdict.moda{background:rgba(233,116,138,.08);border:1px solid rgba(233,116,138,.35)}.averdict.moda .badge{background:rgba(233,116,138,.15);color:var(--danger)}
+  .averdict .before{margin-top:7px;font-size:12px;color:var(--muted)}.averdict .before b{color:#cfe0ea}
+  .tally{position:sticky;bottom:12px;margin-top:18px;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:11px 15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-family:var(--mono)}.tally b{color:var(--trace)}
+  .check{background:var(--ink-2);border:1px solid var(--trace-dim);border-radius:14px;padding:20px}.check ol{margin:0;padding-left:20px}.check li{margin:0 0 11px;font-size:13.8px;color:#e3eef4}.check li b{color:var(--trace)}
+  .foot{color:var(--muted-2);font-size:11.5px;font-family:var(--mono);text-align:center;margin-top:36px}
+</style>
+</head>
+<body>
+<canvas id="iconCanvas" width="512" height="512" style="display:none"></canvas>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand" onclick="showView('hub')"><div class="mark">D</div><div><div class="t1">OrthoCriteria</div><div class="t2">Dentilike</div></div></div>
+    <div class="tbtns">
+      <button class="lnk install" id="installBtn" onclick="doInstall()">⤓ Instalar</button>
+      <button class="lnk" id="homeBtn" onclick="showView('hub')" style="display:none">← Inicio</button>
+    </div>
+  </div>
+
+  <!-- HUB -->
+  <div class="view active" id="hub">
+    <div class="eyebrow">Refuerzo clínico · ortodoncia</div>
+    <h1>Tres formas de afilar el criterio</h1>
+    <p class="lead">Repasa conceptos con retroalimentación inmediata, resuelve casos ramificados y afina cuándo el anclaje se indica de verdad.</p>
+    <div class="cards">
+      <div class="mcard" onclick="startQuiz()"><div class="ic">◈</div><div class="ti">Repaso guiado</div><div class="de">Preguntas con respuesta y explicación al instante. Al final te sugiere qué temas reforzar y qué leer.</div><div class="tag">6 dominios</div></div>
+      <div class="mcard" onclick="showView('master')"><div class="ic">⌥</div><div class="ti">Casos clínicos</div><div class="de">Casos ramificados con árbol de decisión. Al terminar, el recorrido de tu razonamiento y el punto clave.</div><div class="tag">4 casos</div></div>
+      <div class="mcard" onclick="showView('anchor')"><div class="ic">⌖</div><div class="ti">Criterios de anclaje</div><div class="de">Cuándo el TAD es capacidad, conveniencia o moda, con el arsenal previo al implante.</div><div class="tag">Casos interactivos</div></div>
+    </div>
+  </div>
+
+  <!-- REPASO -->
+  <div class="view" id="exam">
+    <div id="exIntro">
+      <div class="eyebrow">Repaso guiado</div>
+      <h1>Refuerza tus conceptos</h1>
+      <p class="lead">Responde y ve al instante si acertaste, con la explicación. Al final, tus temas fuertes y débiles con lecturas para reforzar. Ni nota ni aprobación — solo aprender.</p>
+      <p class="lead" id="exMeta" style="margin-top:8px"></p>
+      <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="startQuiz()">Empezar →</button>
+        <button class="btn btn-ghost" onclick="showView('hub')">Volver</button>
+      </div>
+    </div>
+    <div id="exQuiz" style="display:none">
+      <div class="exhead"><span class="dchip" id="exDomain">—</span><span class="dchip" id="exCounter">—</span></div>
+      <div class="qprogress"><div class="b" id="exBar"></div></div>
+      <div class="qtext" id="exQ">—</div>
+      <div class="opts" id="exOpts"></div>
+      <div class="fb" id="exFb"></div>
+      <div class="exfoot"><button class="btn btn-ghost" onclick="showView('hub')">Salir</button><button class="btn btn-primary" id="exNext" onclick="exAdvance()" style="display:none">Siguiente →</button></div>
+    </div>
+    <div id="exResult" style="display:none">
+      <div class="scorehero"><div class="eyebrow">Repaso terminado</div><div class="pct" id="exPct">—</div><div class="lead" id="exSub"></div></div>
+      <div class="eyebrow" style="margin:8px 0 10px">Por tema</div>
+      <div class="bars" id="exBars"></div>
+      <div id="exReinforce"></div>
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn btn-ghost" onclick="showView('hub')">Inicio</button>
+        <button class="btn btn-primary" onclick="startQuiz()">Otra ronda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASOS -->
+  <div class="view" id="master">
+    <div id="mPicker">
+      <div class="eyebrow">Casos clínicos</div>
+      <h1>Elige un caso</h1>
+      <p class="lead">Cada uno es un árbol de decisión: tus elecciones cambian el camino. No hay respuesta única — hay criterio.</p>
+      <div class="cards" id="mCards" style="grid-template-columns:1fr 1fr"></div>
+      <div style="margin-top:18px"><button class="btn btn-ghost" onclick="showView('hub')">← Inicio</button></div>
+    </div>
+    <div id="mCase" style="display:none">
+      <div class="eyebrow" id="mCaseEyebrow">Caso</div>
+      <h1 id="mCaseTitle" style="margin-bottom:14px">—</h1>
+      <div class="case-grid">
+        <div class="card patient">
+          <div class="pname" id="mExp">Expediente</div>
+          <div class="badge" id="mBadge">—</div>
+          <div id="mFields"></div>
+          <div class="crumbs" id="mCrumbs"></div>
+        </div>
+        <div class="card stage">
+          <div class="pips"><div class="pip active" id="mp1"></div><div class="pip" id="mp2"></div><div class="pip" id="mp3"></div><span class="steplabel" id="mStepLabel">Paso 1</span></div>
+          <div id="mBody"></div>
+        </div>
+      </div>
+      <div style="margin-top:14px"><button class="btn btn-ghost" onclick="showView('master');document.getElementById('mCase').style.display='none';document.getElementById('mPicker').style.display='block'">← Otros casos</button></div>
+    </div>
+  </div>
+
+  <!-- ANCLAJE -->
+  <div class="view" id="anchor">
+    <div class="eyebrow">La pregunta correcta</div>
+    <h1>¿Cuándo se indica de verdad reforzar el anclaje?</h1>
+    <p class="lead">Los criterios para decidir si un caso <em class="em">exige</em> refuerzo — sin caer en el reflejo del ortoimplante por moda.</p>
+    <div class="rule"><div class="k">La regla que ordena todo</div><p>El anclaje no es una elección de dispositivo — es un <strong>cálculo de demanda</strong>. Primero clasificas cuánto exige el caso; después eliges herramienta.</p></div>
+    <section class="block">
+      <div class="eyebrow"><span class="num">01</span>Qué aporta realmente el TAD</div>
+      <h2>Capacidad, conveniencia o nada</h2>
+      <div class="ladder">
+        <div class="rung r2"><span class="lvl">Capacidad</span><div class="d"><b>Intrusión molar pura</b> (mordida abierta por autorrotación). Lo más cercano a algo que no existía sin él — antes, cirugía.</div></div>
+        <div class="rung r3"><span class="lvl">Conveniencia</span><div class="d"><b>Retracción crítica, protracción, asimetría.</b> Se hacía con Tweed, Burstone, headgear y elásticos. El TAD suma predictibilidad y quita cooperación.</div></div>
+        <div class="rung r1"><span class="lvl">Nada</span><div class="d"><b>Demanda baja / reacción deseada.</b> Desarrollo de arco, protracción buscada. El TAD es costo y riesgo por moda.</div></div>
+      </div>
+      <div class="callout"><b>Criterio de oro:</b> el TAD se justifica cuando el movimiento no existe sin anclaje esquelético, o cuando su predictibilidad / independencia de la cooperación vale el costo frente a una alternativa que sí existía.</div>
+    </section>
+    <section class="block">
+      <div class="eyebrow"><span class="num">02</span>La memoria de la especialidad</div>
+      <h2>Cómo se resolvía antes del TAD</h2>
+      <div class="ladder">
+        <div class="rung r2"><span class="lvl">Tweed</span><div class="d"><b>Preparación de anclaje</b> — inclinar molares a distal para "bancar" anclaje.</div></div>
+        <div class="rung r2"><span class="lvl">Burstone</span><div class="d"><b>Mecánica segmentada y diferencial</b> — anclaje por biomecánica.</div></div>
+        <div class="rung r2"><span class="lvl">Extraoral</span><div class="d"><b>Headgear</b> — refuerzo y control vertical, dependiente de cooperación.</div></div>
+        <div class="rung r2"><span class="lvl">Intraoral</span><div class="d"><b>TPA, Nance, arco lingual, elásticos, distalizadores.</b></div></div>
+      </div>
+    </section>
+    <section class="block">
+      <div class="eyebrow"><span class="num">03</span>Ponte a prueba</div>
+      <h2>El TAD aquí, ¿qué es en realidad?</h2>
+      <div id="aCases"></div>
+      <div class="tally" id="aTally">Clasificados <span><b id="aScore">0</b> / <span id="aTotal">0</span></span></div>
+    </section>
+    <section class="block">
+      <div class="eyebrow"><span class="num">04</span>Antes de colocar</div>
+      <div class="check"><ol>
+        <li><b>¿Demanda de anclaje real?</b> Mínima / moderada / crítica.</li>
+        <li><b>¿La reacción es indeseada o deseada/neutra?</b> Deseada/neutra → no refuerzas.</li>
+        <li><b>¿Lo resuelve el refuerzo intramaxilar o la mecánica diferencial?</b> Sí → no TAD.</li>
+        <li><b>¿El movimiento existe sin anclaje esquelético?</b> Intrusión molar pura → no → TAD.</li>
+        <li><b>¿La alternativa depende de cooperación ausente?</b> Sí → TAD gana.</li>
+        <li><b>¿El beneficio supera costo y falla (~10–20%)?</b> No → no lo pongas.</li>
+      </ol></div>
+    </section>
+    <div style="display:flex;justify-content:flex-end"><button class="btn btn-ghost" onclick="showView('hub')">← Inicio</button></div>
+  </div>
+
+  <div class="foot">OrthoCriteria · Dentilike — material de refuerzo interno. Ajusta los criterios a tu evidencia clínica.</div>
+</div>
+
+<!-- recap de caso -->
+<div class="overlay" id="mOverlay"><div class="modal">
+  <div class="eyebrow">Caso completado</div>
+  <h2 id="mRecapTitle">Tu razonamiento</h2>
+  <div class="congrats" id="mCongrats"></div>
+  <div class="route" id="mRoute"></div>
+  <div class="callout" id="mKey"></div>
+  <label class="cmtlabel" for="mComment">Tus comentarios o aportaciones (opcional)</label>
+  <textarea class="cmt" id="mComment" placeholder="Anota tu reflexión sobre este caso…"></textarea>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
+    <button class="btn btn-ghost" onclick="closeRecap();showView('hub')">Inicio</button>
+    <button class="btn btn-primary" onclick="closeRecap();backToPicker()">Otro caso</button>
+  </div>
+</div></div>
+
+<script>
+/* ---------- NAV ---------- */
+function showView(v){
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  document.getElementById(v).classList.add("active");
+  document.getElementById("homeBtn").style.display=v==="hub"?"none":"inline-block";
+  if(v==="master"){ document.getElementById("mPicker").style.display="block"; document.getElementById("mCase").style.display="none"; }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- PWA ---------- */
+function drawIcon(size){
+  const c=document.getElementById("iconCanvas");c.width=size;c.height=size;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,size,size);g.addColorStop(0,"#4fd1c5");g.addColorStop(1,"#2f8f96");
+  x.fillStyle="#0c1620";x.fillRect(0,0,size,size);
+  const pad=size*0.14,r=size*0.20,w=size-pad*2;x.fillStyle=g;x.beginPath();
+  x.moveTo(pad+r,pad);x.arcTo(pad+w,pad,pad+w,pad+w,r);x.arcTo(pad+w,pad+w,pad,pad+w,r);x.arcTo(pad,pad+w,pad,pad,r);x.arcTo(pad,pad,pad+w,pad,r);x.closePath();x.fill();
+  x.fillStyle="#04141a";x.font="bold "+(size*0.5)+"px -apple-system,Segoe UI,Roboto,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("D",size/2,size/2+size*0.03);
+  return c.toDataURL("image/png");
+}
+(function(){try{
+  const m={name:"OrthoCriteria — Dentilike",short_name:"OrthoCriteria",start_url:location.href.split("#")[0],scope:"./",display:"standalone",background_color:"#0c1620",theme_color:"#0c1620",description:"Refuerzo clínico de ortodoncia.",icons:[{src:drawIcon(192),sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:drawIcon(512),sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+  const b=new Blob([JSON.stringify(m)],{type:"application/manifest+json"});const l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(b);document.head.appendChild(l);
+}catch(e){console.warn(e);}})();
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").style.display="inline-block";});
+window.addEventListener("appinstalled",()=>{document.getElementById("installBtn").style.display="none";});
+function doInstall(){if(!deferredPrompt){alert("En el menú del navegador elige «Instalar app» o «Añadir a pantalla de inicio».");return;}deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;document.getElementById("installBtn").style.display="none";});}
+
+/* ---------- REPASO ---------- */
+const D_LABEL={diag:"Diagnóstico",cefa:"Cefalometría",biom:"Biomecánica",extr:"Extracciones",ancl:"Anclaje/TADs",rete:"Retención"};
+const REFS={
+  diag:"Proffit, <i>Ortodoncia Contemporánea</i>; Graber, <i>Current Principles & Techniques</i>.",
+  cefa:"Jacobson, <i>Radiographic Cephalometry</i>; Jacobson A, «The Wits appraisal», Am J Orthod 1975.",
+  biom:"Nanda, <i>Biomechanics and Esthetic Strategies</i>; Burstone & Koenig, Am J Orthod 1974; McLaughlin & Bennett (MBT).",
+  extr:"Proffit (plan de tratamiento); Bolton WA, Angle Orthod 1958; Tweed–Merrifield.",
+  ancl:"Nanda & Uribe, <i>Temporary Anchorage Devices in Orthodontics</i>; Kanomi R, J Clin Orthod 1997.",
+  rete:"Little RM (post-retención, Univ. Washington); Edwards (fibrotomía supracrestal)."
+};
+const BANK=[
+  {d:"diag",q:"Un paciente tiene resalte (overjet) de 8 mm y sobremordida (overbite) del 20%. ¿Cómo describes su relación vertical?",o:["Sobremordida REDUCIDA (el 8 mm es overjet, horizontal)","Sobremordida profunda","Mordida borde a borde","Mordida abierta anterior"],c:0,w:"El 8 mm es overjet (horizontal); el overbite del 20% es reducido (normal ~30%). No confundas resalte con sobremordida."},
+  {d:"diag",q:"«Clase II subdivisión izquierda» significa:",o:["Clase II en el lado izquierdo, Clase I en el derecho","Clase II bilateral","Clase II con división 2 izquierda","Clase I izquierda, II derecha"],c:0,w:"Subdivisión = asimetría; se nombra el lado que está en Clase II."},
+  {d:"diag",q:"Un paciente con oclusión molar y canina Clase I no puede tener discrepancia esquelética.",o:["Falso: la compensación dentoalveolar puede enmascarar un patrón esquelético","Verdadero","Solo falso en niños","Solo con extracciones previas"],c:0,w:"La Clase I dental no garantiza bases óseas Clase I; los dientes compensan el hueso."},
+  {d:"diag",q:"En Angle, la relación molar Clase II se define porque la cúspide MV del 1er molar superior ocluye:",o:["Por mesial del surco vestibular del 1er molar inferior","En el surco vestibular del inferior","Por distal del surco del inferior","Sobre la cúspide distovestibular inferior"],c:0,w:"Superior adelantado (por mesial del surco) = Clase II. En el surco = Clase I; por distal = III."},
+  {d:"diag",q:"Molar Clase I, ANB 6°, mentón retruido, perfil convexo. La oclusión Clase I se explica por:",o:["Compensación dentoalveolar que enmascara la Clase II esquelética","Error de trazado","Rotación mandibular anterior","Discrepancia de Bolton"],c:0,w:"Clase I dental sobre patrón esquelético II. Define camuflaje vs. cirugía."},
+  {d:"diag",q:"Incisivos superiores retroinclinados, overjet contenido y sobremordida profunda orientan a:",o:["Clase II división 2","Clase II división 1","Clase III compensada","Biprotrusión"],c:0,w:"Ese trío es el retrato de la división 2."},
+  {d:"diag",q:"Para diferenciar mordida abierta esquelética de dentoalveolar, el dato MÁS orientador es:",o:["El patrón vertical cefalométrico (plano mandibular / altura facial inferior)","La cantidad de overjet","El grado de apiñamiento","La edad"],c:0,w:"La esquelética va con hiperdivergencia; la dentoalveolar no altera el patrón vertical."},
+
+  {d:"cefa",q:"SNA 82° y SNB 80°. ANB y clasificación esquelética:",o:["ANB 2° · Clase I","ANB 2° · Clase II","ANB 6° · Clase II","ANB −2° · Clase III"],c:0,w:"ANB = SNA − SNB = 2°, rango normal → Clase I."},
+  {d:"cefa",q:"ANB de −1° con perfil cóncavo corresponde a:",o:["Tendencia Clase III esquelética","Clase I","Clase II div. 1","Deep bite esquelético"],c:0,w:"ANB negativo = mandíbula adelantada → Clase III."},
+  {d:"cefa",q:"El ANB de un paciente es 1°, pero clínicamente y por Wits luce Clase II. ¿Qué es lo más probable?",o:["Nasion desplazado hace que el ANB subestime la discrepancia; confía en Wits","El paciente es Clase I; el clínico se equivoca","El Wits está mal; el ANB siempre manda","Es Clase III"],c:0,w:"El ANB depende de la posición de N y del plano SN. Con N desplazado, el Wits es más fiable."},
+  {d:"cefa",q:"Plano mandibular SN-GoGn de 26° con eje facial cerrado indica:",o:["Patrón braquifacial (hipodivergente)","Patrón dolicofacial (hiperdivergente)","Normodivergente","Mordida abierta esquelética"],c:0,w:"Plano bajo = braquifacial, tendencia a deep bite."},
+  {d:"cefa",q:"Ángulo interincisivo aumentado (>135°) se asocia con:",o:["Incisivos retroclinados y tendencia a sobremordida profunda","Biprotrusión","Mordida abierta","Clase III dental"],c:0,w:"Interincisivo abierto = incisivos 'de pie'."},
+  {d:"cefa",q:"Un SNA de 90° indica:",o:["Protrusión/prognatismo maxilar","Retrusión maxilar","Prognatismo mandibular","Es un valor normal"],c:0,w:"SNA normal ~82°; 90° = maxilar protruido. No lo confundas con retrusión ni con la mandíbula."},
+
+  {d:"biom",q:"¿Aplicar más fuerza mueve el diente más rápido?",o:["No: la fuerza excesiva hialiniza el ligamento y DETIENE el movimiento","Sí, de forma proporcional","Sí, hasta duplicar la velocidad","Solo en molares"],c:0,w:"Más fuerza ≠ más rápido. La sobrecarga colapsa el LP (hialinización) y frena."},
+  {d:"biom",q:"Una fuerza única en la corona, sin momento, produce:",o:["Inclinación no controlada","Traslación","Movimiento radicular puro","Intrusión pura"],c:0,w:"Sin momento, el diente se inclina (tipping)."},
+  {d:"biom",q:"Para control radicular (torque) durante la retracción, la relación momento/fuerza debe ser:",o:["Mayor a ~12:1","Cercana a 7:1","Cercana a 10:1","Igual a 0:1"],c:0,w:"~7:1 inclinación controlada, ~10:1 traslación, >12:1 torque."},
+  {d:"biom",q:"El torque de prescripción del bracket evita la proclinación de los incisivos durante la retracción.",o:["Falso: el torque controla inclinación (y solo con rectangular de sección completa), no sustituye anclaje ni frena la translación","Verdadero: por eso no se pierde anclaje","Verdadero solo en autoligado","Verdadero con arcos redondos"],c:0,w:"Torque ≠ anclaje. Un segmento puede conservar inclinación y aun así trasladarse hacia adelante por pérdida de anclaje."},
+  {d:"biom",q:"Los brackets de autoligado pasivo, respecto a los convencionales:",o:["Reducen la fricción; NO generan hueso ni eliminan la necesidad de anclaje","Generan hueso alveolar nuevo","Eliminan la necesidad de anclaje","Impiden la recidiva"],c:0,w:"La ventaja real es baja fricción, no biología nueva."},
+  {d:"biom",q:"Para intruir incisivos superiores minimizando reabsorción radicular:",o:["Fuerzas muy ligeras (~15–25 g por diente)","Fuerzas pesadas para acortar tiempo","Elásticos II de alta carga","Arco rígido con fuerza máxima"],c:0,w:"La intrusión concentra estrés apical; exige fuerzas mínimas."},
+
+  {d:"extr",q:"Discrepancia de arco de −8 mm inferior con incisivos YA protruidos. Lo más congruente:",o:["Considerar extracciones","Expandir y proclinar","Solo IPR de todo el arco","Distalizar el sector inferior"],c:0,w:"Con déficit grande e incisivos protruidos, proclinar más sale del hueso."},
+  {d:"extr",q:"El objetivo principal del stripping / IPR es:",o:["Ganar espacio menor reduciendo esmalte, evitando extracción","Corregir el torque","Aumentar la intercanina","Nivelar la curva de Spee"],c:0,w:"Aporta milímetros para apiñamientos leves y Bolton sin extraer."},
+  {d:"extr",q:"Un Bolton anterior con exceso inferior de 3 mm, al cerrar en Clase I molar, producirá:",o:["Overjet/overbite difícil de idealizar (resalte o apiñamiento residual)","Mordida cruzada posterior","Clase III dental","Diastema superior obligado"],c:0,w:"El exceso inferior 'sobra' al cerrar. Clave en no-extracción."},
+  {d:"extr",q:"La decisión de extraer se basa principalmente en los milímetros de apiñamiento.",o:["Falso: pesa más el perfil de tejidos blandos y la inclinación incisiva","Verdadero, es puramente aritmético","Verdadero salvo en niños","Verdadero si el Bolton es normal"],c:0,w:"El apiñamiento no manda solo; protrusión labial e inclinación deciden."},
+  {d:"extr",q:"En borderline, ¿qué pesa MÁS para extraer vs. no extraer?",o:["Perfil de tejidos blandos e inclinación incisiva (IMPA, interincisivo)","Solo los milímetros de apiñamiento","La edad cronológica sola","El tipo de bracket"],c:0,w:"La posición incisiva y el perfil deciden, no solo el apiñamiento."},
+  {d:"extr",q:"Un caso no-extracción por desarrollo de arco (expansión + proclinación) tiene como MAYOR riesgo tardío:",o:["Recidiva por sobreexpansión fuera del hueso basal","Reabsorción radicular masiva","Anquilosis molar","Clase III adquirida"],c:0,w:"Vive dentro del sobre de tolerancia; excederlo da recidiva y dehiscencia."},
+
+  {d:"ancl",q:"El 'anclaje recíproco' implica que:",o:["Ambos segmentos se mueven en proporción inversa a su resistencia (3ª ley de Newton)","Un segmento permanece siempre inmóvil","Solo se logra con TADs","Solo aplica en extracciones"],c:0,w:"Acción-reacción: el de menor resistencia se mueve más."},
+  {d:"ancl",q:"La ventaja definitoria de un TAD frente al anclaje dentario es:",o:["Anclaje esquelético absoluto, independiente de la cooperación","Que no genera ninguna reacción","Que acelera todos los movimientos","Que sustituye el diagnóstico"],c:0,w:"Se ancla en hueso: no gasta dientes ni depende del paciente."},
+  {d:"ancl",q:"Al distalizar molares superiores con aparato intraoral SIN anclaje esquelético, el efecto colateral más frecuente:",o:["Pérdida de anclaje anterior: proclinación/protrusión de incisivos","Intrusión de incisivos","Mordida abierta posterior","Expansión transversal"],c:0,w:"Sin TAD, la fuerza reacciona proclinando el frente."},
+  {d:"ancl",q:"Con TADs, la distalización del primer molar superior es prácticamente ilimitada.",o:["Falso: el 2º/3er molar y la tuberosidad son el tope anatómico","Verdadero, el TAD elimina límites","Verdadero si el hueso es denso","Verdadero en adultos"],c:0,w:"El TAD da anclaje, no elimina el tope anatómico posterior."},
+  {d:"ancl",q:"Un arco transpalatino pasivo es un tope eficaz contra la mesialización A-P del molar.",o:["Falso: controla rotación, torque y transversal, pero es débil contra la mesialización A-P","Verdadero, es anclaje absoluto","Verdadero, equivale a un TAD","Verdadero solo en el inferior"],c:0,w:"El TPA no frena bien el avance A-P; su fuerte es rotación y transversal."},
+  {d:"ancl",q:"Para cerrar una mordida abierta anterior intruyendo molares, los TADs permiten:",o:["Intrusión molar sin fuerza recíproca de extrusión sobre el anclaje","Extrusión anterior sin controlar el posterior","Solo inclinaciones coronarias","Expansión esquelética del paladar"],c:0,w:"El hueso absorbe la reacción; la mandíbula autorrota al cierre."},
+
+  {d:"rete",q:"La recidiva del apiñamiento inferior anterior se asocia sobre todo a:",o:["Tendencia natural + crecimiento tardío → contención prolongada","Uso de autoligado","Haber hecho IPR","Extracción de premolares"],c:0,w:"Tiende a recidivar por factores intrínsecos; a menudo requiere barra fija indefinida."},
+  {d:"rete",q:"Tras resolver por expansión dentoalveolar, la contención MÁS crítica es la:",o:["Transversal, por alto riesgo de recidiva del ancho de arco","Sagital, por el overjet","Vertical, por la sobremordida","Ninguna, es estable"],c:0,w:"Lo expandido dentoalveolarmente tiende a volver."},
+  {d:"rete",q:"La fibrotomía supracrestal circunferencial (CSF) reduce la recidiva de:",o:["Las rotaciones dentales corregidas","La sobremordida","El resalte esquelético","La expansión"],c:0,w:"Las fibras supracrestales 'recuerdan' la rotación."},
+  {d:"rete",q:"En un adulto puedes lograr expansión ESQUELÉTICA transversal con un tornillo de expansión convencional.",o:["Falso: sin sutura activa, la expansión es dentoalveolar (o requiere MARPE/cirugía)","Verdadero, igual que en niños","Verdadero si es lenta","Verdadero con elásticos"],c:0,w:"En adulto la sutura está fusionada; la expansión convencional es dentoalveolar."},
+  {d:"rete",q:"El retenedor garantiza que no habrá recidiva.",o:["Falso: reduce el riesgo, pero la recidiva puede exigir contención indefinida","Verdadero si se usa 6 meses","Verdadero con retenedor fijo","Verdadero siempre"],c:0,w:"Ninguna retención garantiza estabilidad total; hay tendencia intrínseca a recidiva."}
+];
+const EX_N=Math.min(20,BANK.length);
+let exQ=[],exIdx=0,exAns=[],exLocked=false;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+document.getElementById("exMeta").textContent="Banco de "+BANK.length+" preguntas · esta ronda: "+EX_N+".";
+
+function startQuiz(){
+  exQ=shuffle(BANK).slice(0,EX_N);exIdx=0;exAns=[];
+  showView("exam");
+  document.getElementById("exIntro").style.display="none";
+  document.getElementById("exResult").style.display="none";
+  document.getElementById("exQuiz").style.display="block";
+  exRender();
+}
+function exRender(){
+  exLocked=false;
+  const q=exQ[exIdx];
+  document.getElementById("exDomain").textContent=D_LABEL[q.d];
+  document.getElementById("exCounter").textContent=(exIdx+1)+" / "+exQ.length;
+  document.getElementById("exBar").style.width=Math.round(exIdx/exQ.length*100)+"%";
+  document.getElementById("exQ").textContent=q.q;
+  const order=shuffle(q.o.map((t,i)=>({t,i})));
+  document.getElementById("exOpts").innerHTML=order.map((o,pos)=>`<button class="o" data-i="${o.i}" onclick="exPick(${o.i},this)"><span class="k">${String.fromCharCode(65+pos)}</span><span>${o.t}</span></button>`).join("");
+  const fb=document.getElementById("exFb");fb.className="fb";fb.innerHTML="";
+  document.getElementById("exNext").style.display="none";
+  document.getElementById("exNext").textContent=exIdx===exQ.length-1?"Ver resumen ✓":"Siguiente →";
+}
+function exPick(i,btn){
+  if(exLocked) return; exLocked=true;
+  const q=exQ[exIdx];const ok=i===q.c;
+  exAns.push({q,ok});
+  document.querySelectorAll("#exOpts .o").forEach(b=>{const idx=+b.dataset.i;b.disabled=true;if(idx===q.c)b.classList.add("correct");if(idx===i&&!ok)b.classList.add("wrong");});
+  const fb=document.getElementById("exFb");fb.className="fb show "+(ok?"good":"bad");
+  fb.innerHTML=(ok?"<b>Correcto.</b> ":"<b>Revisar.</b> ")+q.w;
+  document.getElementById("exNext").style.display="inline-block";
+}
+function exAdvance(){
+  exIdx++;
+  if(exIdx>=exQ.length){exFinish();return;}
+  exRender();window.scrollTo({top:0,behavior:"smooth"});
+}
+function exFinish(){
+  let ok=0;const perD={},perDc={};
+  exAns.forEach(a=>{if(a.ok)ok++;perD[a.q.d]=(perD[a.q.d]||0)+(a.ok?1:0);perDc[a.q.d]=(perDc[a.q.d]||0)+1;});
+  document.getElementById("exQuiz").style.display="none";
+  document.getElementById("exResult").style.display="block";
+  document.getElementById("exPct").textContent=Math.round(ok/exAns.length*100)+"%";
+  document.getElementById("exSub").textContent=ok+" de "+exAns.length+" correctas. Repasa lo marcado abajo.";
+  document.getElementById("exBars").innerHTML=Object.keys(D_LABEL).filter(d=>perDc[d]).map(d=>{
+    const p=Math.round(perD[d]/perDc[d]*100);
+    return `<div class="bar"><div class="h"><b>${D_LABEL[d]}</b><span class="sc">${perD[d]}/${perDc[d]} · ${p}%</span></div><div class="track"><div class="fill" style="width:0" data-w="${p}"></div></div></div>`;
+  }).join("");
+  requestAnimationFrame(()=>document.querySelectorAll("#exBars .fill").forEach(f=>f.style.width=f.dataset.w+"%"));
+  const weak=Object.keys(D_LABEL).filter(d=>perDc[d]&&perD[d]/perDc[d]<0.7);
+  const rf=document.getElementById("exReinforce");
+  if(weak.length){
+    rf.innerHTML='<div class="eyebrow" style="margin:16px 0 10px">Temas a reforzar — qué leer</div>'+weak.map(d=>`<div class="rf"><span class="dot2"></span><span><b>${D_LABEL[d]}.</b><div class="ref">📖 ${REFS[d]}</div></span></div>`).join("");
+  } else {
+    rf.innerHTML='<div class="rf" style="border-color:rgba(90,209,154,.3);background:rgba(90,209,154,.05)"><span class="dot2" style="background:var(--ok)"></span><span>Sólido en todos los temas de esta ronda.</span></div>';
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- CASOS ---------- */
+const CASES_M=[
+  { id:"c1", title:"Clase II esquelética borderline", badge:"Clase II div.1", exp:"Expediente #ORT-2214",
+    fields:[["Edad","22 · F"],["ANB","5.5°"],["Overjet","7.0 mm"],["Apiñamiento","Mod. 5–6 mm"],["Crecimiento","Completo"]],
+    key:"Un borderline no tiene respuesta única: tu ruta mostró tu umbral entre camuflar y operar y cómo resuelves el anclaje. Recuerda que sin anclaje absoluto, parte de la 'corrección' es proclinación, no distalización.",
+    start:"s1",
+    steps:{
+      s1:{label:"Paso 1 · Enfoque",q:"¿Cómo resuelves la discrepancia AP y el apiñamiento?",ctx:"Overjet 7 mm, ANB 5.5°, borderline.",opts:[
+        {ico:"◧",title:"Camuflaje con extracción de premolares (14,24)",desc:"Retraer el frente para compensar la Clase II.",tag:"camuflaje",next:"s2c",crumb:"Camuflaje c/extracción"},
+        {ico:"⇥",title:"No-extracción con distalización superior",desc:"Recuperar espacio sin sacrificar unidades.",tag:"conservador",next:"s2d",crumb:"No-extracción"},
+        {ico:"✚",title:"Referir a cirugía ortognática",desc:"Tratar la causa esquelética.",tag:"quirúrgico",next:"s2q",crumb:"Vía quirúrgica"}]},
+      s2c:{label:"Paso 2 · Anclaje",q:"Con extracción, ¿cómo aseguras el anclaje?",ctx:"La retracción exige control de la pérdida de anclaje.",opts:[
+        {ico:"◠",title:"Arco transpalatino + Nance",desc:"Refuerzo dentario; controla rotación y transversal.",tag:"anclaje dentario",cost:"$$",next:"s3",crumb:"TPA+Nance"},
+        {ico:"⌖",title:"Microtornillos (TADs)",desc:"Anclaje absoluto, sin cooperación.",tag:"esquelético",cost:"$$$",next:"s3",crumb:"TADs"},
+        {ico:"∅",title:"Sin anclaje dedicado",desc:"Deslizamiento simple, aceptar pérdida.",tag:"riesgo",cost:"$",consequence:"Los molares migran mesial y los incisivos se proclinan: el frente pierde retracción y el resultado AP es menos predecible.",next:"s3",crumb:"Sin anclaje"}]},
+      s2d:{label:"Paso 2 · Distalización",q:"Sin extracciones, ¿con qué mecánica?",ctx:"El éxito depende de la fuente de anclaje.",opts:[
+        {ico:"⌖",title:"Distalización sobre TADs",desc:"Predecible, sin cooperación.",tag:"esquelético",cost:"$$$",next:"s3",crumb:"Distal. c/TADs"},
+        {ico:"➤",title:"Carriere + elásticos",desc:"Cooperación moderada.",tag:"híbrido",cost:"$$",next:"s3",crumb:"Carriere"},
+        {ico:"∿",title:"Elásticos II sin anclaje",desc:"Depende del paciente.",tag:"cooperación",cost:"$",consequence:"Parte de la 'corrección Clase II' es proclinación anterior, no distalización real.",next:"s3",crumb:"Elásticos II"}]},
+      s2q:{label:"Paso 2 · Secuencia",q:"¿Qué secuencia quirúrgica?",ctx:"Define descompensación y tiempo.",opts:[
+        {ico:"↔",title:"Descompensación prequirúrgica primero",desc:"Protocolo clásico.",tag:"clásico",next:"s3",crumb:"Descomp. pre-Qx"},
+        {ico:"⚡",title:"Surgery-first",desc:"Cirugía temprana.",tag:"vanguardia",next:"s3",crumb:"Surgery-first"},
+        {ico:"◧",title:"Camuflaje mientras decide",desc:"Sin comprometer la opción Qx.",tag:"pragmático",next:"s3",crumb:"Camuflaje-espera"}]},
+      s3:{label:"Paso 3 · Complicación",q:"Mes 8: reabsorción radicular incipiente en 11 y 21. ¿Qué haces?",ctx:"Signo leve. Revela tu perfil de riesgo.",opts:[
+        {ico:"❚❚",title:"Pausa y reanudo con fuerzas ligeras",desc:"Prioriza la raíz.",tag:"conservador",next:null,crumb:"Pausa + ligeras"},
+        {ico:"◉",title:"Continúo con control radiográfico estricto",desc:"Mantiene ritmo.",tag:"balanceado",next:null,crumb:"Continúo c/control"},
+        {ico:"⊞",title:"Cambio a mecánica segmentada",desc:"Descargar los incisivos.",tag:"técnico",next:null,crumb:"Segmentada"}]}
+    }},
+
+  { id:"c2", title:"Apiñamiento inferior severo", badge:"Clase I · 9 mm", exp:"Expediente #ORT-1187",
+    fields:[["Edad","16 · M"],["Relación","Clase I"],["Apiñamiento inf.","9 mm"],["IMPA","92° (norma)"],["Perfil","Recto"]],
+    key:"El apiñamiento no manda solo: la decisión giró en torno a cuánto proclinar sin salir del hueso y cómo prevenir la recidiva inferior, la más terca. 9 mm rara vez se cubre solo con IPR.",
+    start:"s1",
+    steps:{
+      s1:{label:"Paso 1 · Espacio",q:"9 mm de apiñamiento con incisivos en norma y perfil recto. ¿Cómo ganas espacio?",ctx:"Sin margen para proclinar mucho.",opts:[
+        {ico:"◧",title:"Extracción de premolares (34,44)",desc:"Espacio suficiente sin proclinar.",tag:"extraccionista",next:"s2ext",crumb:"Extracción PM"},
+        {ico:"▤",title:"IPR + alineación",desc:"Sin extracción.",tag:"conservador",next:"s2ipr",crumb:"IPR"},
+        {ico:"⇔",title:"Expansión + proclinación",desc:"Desarrollo de arco.",tag:"desarrollo",consequence:"9 mm es mucho para proclinar: sales del hueso basal, con riesgo de recesión y recidiva.",next:"s2exp",crumb:"Expansión"}]},
+      s2ext:{label:"Paso 2 · Cierre",q:"Con extracción, ¿cómo controlas el anclaje al cerrar?",ctx:"",opts:[
+        {ico:"◠",title:"Refuerzo con arco lingual/TPA",desc:"Anclaje moderado.",tag:"refuerzo",next:"s3",crumb:"Refuerzo"},
+        {ico:"⇄",title:"Anclaje recíproco",desc:"Ambos segmentos se mueven.",tag:"recíproco",next:"s3",crumb:"Recíproco"},
+        {ico:"∅",title:"Sin refuerzo",desc:"Cierre libre.",tag:"riesgo",consequence:"Si el molar migra mucho, el frente no se alinea del todo o cambia el perfil.",next:"s3",crumb:"Sin refuerzo"}]},
+      s2ipr:{label:"Paso 2 · Cantidad",q:"El IPR aporta ~0.5 mm por espacio; 9 mm es mucho. ¿Qué haces?",ctx:"",opts:[
+        {ico:"±",title:"IPR limitado + aceptar leve residual",desc:"Compromiso realista.",tag:"pragmático",next:"s3",crumb:"IPR limitado"},
+        {ico:"⇔",title:"Combinar IPR + expansión leve",desc:"Reparto del espacio.",tag:"combinado",next:"s3",crumb:"IPR+expansión"},
+        {ico:"◧",title:"Reconsiderar extracción",desc:"El déficit lo pide.",tag:"replanteo",next:"s3",crumb:"Reconsiderar ext."}]},
+      s2exp:{label:"Paso 2 · Contención",q:"Elegiste desarrollo de arco. ¿Cómo aseguras estabilidad?",ctx:"",opts:[
+        {ico:"⟲",title:"Contención transversal prolongada",desc:"El ancho recidiva.",tag:"prudente",next:"s3",crumb:"Contención transversal"},
+        {ico:"◡",title:"Retenedor estándar",desc:"Protocolo corto.",tag:"riesgo",consequence:"La expansión dentoalveolar tiende a recidivar; contención corta = alto riesgo de volver.",next:"s3",crumb:"Retenedor estándar"},
+        {ico:"✂",title:"Fibrotomía si hay rotaciones",desc:"Reduce recidiva rotacional.",tag:"técnico",next:"s3",crumb:"Fibrotomía"}]},
+      s3:{label:"Paso 3 · Retención",q:"Finalización. ¿Qué retención inferior?",ctx:"El apiñamiento inferior es el más recidivante.",opts:[
+        {ico:"▬",title:"Barra fija 3-3 indefinida",desc:"Máxima estabilidad.",tag:"prudente",next:null,crumb:"Barra fija 3-3"},
+        {ico:"◡",title:"Hawley removible",desc:"Depende de uso.",tag:"cooperación",next:null,crumb:"Hawley"},
+        {ico:"·",title:"Retención mínima",desc:"Riesgo alto.",tag:"riesgo",next:null,crumb:"Mínima"}]}
+    }},
+
+  { id:"c3", title:"Mordida abierta anterior", badge:"Dentoalveolar · 3 mm", exp:"Expediente #ORT-2031",
+    fields:[["Edad","22 · F"],["Mordida abierta","3 mm ant."],["Patrón","Hiperdiverg. leve"],["Hábito","Resuelto"],["Molar","Clase I"]],
+    key:"La mordida abierta es de las más recidivantes: la clave fue el control vertical y no reabrir por extrusión posterior. El TAD aquí sí aporta (intrusión molar pura), pero para 3 mm leve la cirugía sería excesiva.",
+    start:"s1",
+    steps:{
+      s1:{label:"Paso 1 · Enfoque",q:"Mordida abierta anterior 3 mm, hiperdivergente leve, hábito controlado. ¿Enfoque?",ctx:"",opts:[
+        {ico:"⌖",title:"Intrusión molar con TADs",desc:"Autorrotación mandibular al cierre.",tag:"esquelético",cost:"$$$",next:"s2tad",crumb:"Intrusión c/TADs"},
+        {ico:"↕",title:"Control vertical + mecánica",desc:"Evitar extrusión posterior.",tag:"conservador",next:"s2conv",crumb:"Control vertical"},
+        {ico:"✚",title:"Referir a cirugía",desc:"Si fuese esquelético severo.",tag:"quirúrgico",consequence:"Para 3 mm dentoalveolar leve, la cirugía es sobretratamiento; reevalúa el enfoque conservador o TAD.",next:"s3",crumb:"Cirugía"}]},
+      s2tad:{label:"Paso 2 · Cuidados",q:"Con TADs para intruir molares, ¿qué cuidas más?",ctx:"",opts:[
+        {ico:"◎",title:"Proximidad radicular y planeación",desc:"Evitar dañar raíces.",tag:"prudente",next:"s3",crumb:"Planeación"},
+        {ico:"↧",title:"Carga progresiva",desc:"Fuerzas controladas.",tag:"técnico",next:"s3",crumb:"Carga progresiva"},
+        {ico:"⚡",title:"Fuerza alta para acelerar",desc:"Apurar la intrusión.",tag:"riesgo",consequence:"Sobrecargar aumenta el riesgo de falla del TAD y de reabsorción.",next:"s3",crumb:"Fuerza alta"}]},
+      s2conv:{label:"Paso 2 · Evitar",q:"En control vertical, ¿qué evitas a toda costa?",ctx:"",opts:[
+        {ico:"⛔",title:"Extrusión posterior",desc:"Reabre la mordida.",tag:"clave",next:"s3",crumb:"Evitar extrusión post."},
+        {ico:"∿",title:"Elásticos II pesados",desc:"Extruyen molares.",tag:"riesgo",consequence:"Los elásticos II extruyen el molar y empeoran la mordida abierta.",next:"s3",crumb:"Elásticos II"},
+        {ico:"↑",title:"Extrusión anterior agresiva",desc:"Cierre aparente inestable.",tag:"riesgo",next:"s3",crumb:"Extrusión anterior"}]},
+      s3:{label:"Paso 3 · Estabilidad",q:"La mordida abierta recidiva mucho. ¿Retención?",ctx:"",opts:[
+        {ico:"⟲",title:"Contención prolongada + control de hábitos",desc:"Vigilar patrón vertical.",tag:"prudente",next:null,crumb:"Contención + hábitos"},
+        {ico:"◡",title:"Retenedor estándar",desc:"Protocolo corto.",tag:"riesgo",consequence:"Alta recidiva sin control del patrón vertical/hábitos.",next:null,crumb:"Estándar"},
+        {ico:"·",title:"Sin control especial",desc:"Riesgo alto.",tag:"riesgo",next:null,crumb:"Sin control"}]}
+    }},
+
+  { id:"c4", title:"Clase III leve borderline", badge:"ANB 0° · borde a borde", exp:"Expediente #ORT-1994",
+    fields:[["Edad","19 · M"],["ANB","0°"],["Mordida ant.","Borde a borde"],["Perfil","Recto-cóncavo"],["Crecimiento","Casi completo"]],
+    key:"En Clase III leve el riesgo es el crecimiento mandibular residual: la decisión giró entre camuflar dentro de límites seguros y esperar. Para un caso leve, la cirugía puede ser excesiva.",
+    start:"s1",
+    steps:{
+      s1:{label:"Paso 1 · Enfoque",q:"Clase III leve, ANB 0°, borde a borde, crecimiento casi completo. ¿Enfoque?",ctx:"",opts:[
+        {ico:"⇆",title:"Camuflaje (proclinar sup / retroclinar inf)",desc:"Compensación dentoalveolar.",tag:"camuflaje",next:"s2cam",crumb:"Camuflaje"},
+        {ico:"✚",title:"Cirugía ortognática",desc:"Corregir la base ósea.",tag:"quirúrgico",consequence:"Para una Clase III leve, la cirugía suele ser sobretratamiento; reserva para discrepancias marcadas.",next:"s3",crumb:"Cirugía"},
+        {ico:"⏳",title:"Ortopedia (máscara facial)",desc:"Aún hay crecimiento.",tag:"replanteo",consequence:"Con crecimiento casi completo, la máscara facial ya no aplica; el mandibular puede seguir y empeorar.",next:"s2wait",crumb:"Ortopedia"}]},
+      s2cam:{label:"Paso 2 · Límite",q:"En camuflaje Clase III, ¿qué límite vigilas?",ctx:"",opts:[
+        {ico:"⚠",title:"No descompensar en exceso (dehiscencia/recesión)",desc:"Proteger el periodonto.",tag:"prudente",next:"s3",crumb:"Límite periodontal"},
+        {ico:"📈",title:"Monitorear crecimiento residual",desc:"Puede recidivar.",tag:"vigilante",next:"s3",crumb:"Monitorear crecimiento"},
+        {ico:"↧",title:"Retroclinar inferiores al máximo",desc:"Forzar el resalte.",tag:"riesgo",consequence:"Retroclinar de más adelgaza la tabla y arriesga recesión inferior.",next:"s3",crumb:"Retroclinar máx."}]},
+      s2wait:{label:"Paso 2 · Decisión",q:"Descartada la ortopedia, ¿qué haces?",ctx:"",opts:[
+        {ico:"⇆",title:"Camuflaje dentro de límites",desc:"Compensar con prudencia.",tag:"camuflaje",next:"s3",crumb:"Camuflaje"},
+        {ico:"⏸",title:"Monitorear y decidir al fin del crecimiento",desc:"Esperar definición.",tag:"vigilante",next:"s3",crumb:"Monitorear"},
+        {ico:"✚",title:"Planear cirugía a futuro",desc:"Si progresa.",tag:"quirúrgico",next:"s3",crumb:"Cirugía a futuro"}]},
+      s3:{label:"Paso 3 · Riesgo",q:"El componente Clase III puede progresar con el crecimiento. ¿Cómo lo manejas?",ctx:"",opts:[
+        {ico:"🗣",title:"Informar y monitorear antes de lo definitivo",desc:"Consentimiento y seguimiento.",tag:"prudente",next:null,crumb:"Informar + monitorear"},
+        {ico:"▶",title:"Tratar ya asumiendo estabilidad",desc:"Avanzar sin esperar.",tag:"riesgo",consequence:"Si el mandibular sigue creciendo, el resultado recidiva.",next:null,crumb:"Tratar ya"},
+        {ico:"⏸",title:"Diferir todo tratamiento",desc:"Esperar del todo.",tag:"conservador",next:null,crumb:"Diferir"}]}
+    }}
+];
+
+let mCase=null, mStep=0, mRoute=[];
+(function buildCards(){
+  document.getElementById("mCards").innerHTML=CASES_M.map((c,i)=>`<div class="mcard" onclick="startCase(${i})"><div class="ti">${c.title}</div><div class="de">${c.badge}</div><div class="tag">Ramificado · 3 pasos</div></div>`).join("");
+})();
+function startCase(i){
+  mCase=CASES_M[i]; mStep=0; mRoute=[];
+  document.getElementById("mPicker").style.display="none";
+  document.getElementById("mCase").style.display="block";
+  document.getElementById("mCaseEyebrow").textContent="Caso "+(i+1);
+  document.getElementById("mCaseTitle").textContent=mCase.title;
+  document.getElementById("mExp").textContent=mCase.exp;
+  document.getElementById("mBadge").textContent=mCase.badge;
+  document.getElementById("mFields").innerHTML=mCase.fields.map(f=>`<div class="fieldrow"><span>${f[0]}</span><b>${f[1]}</b></div>`).join("");
+  document.getElementById("mCrumbs").innerHTML="";
+  showView("master");
+  document.getElementById("mPicker").style.display="none";
+  document.getElementById("mCase").style.display="block";
+  mRenderStep(mCase.start);
+}
+function backToPicker(){document.getElementById("mCase").style.display="none";document.getElementById("mPicker").style.display="block";showView("master");}
+function mPips(){["mp1","mp2","mp3"].forEach((id,i)=>{document.getElementById(id).className="pip"+(i<mStep-1?" done":i===mStep-1?" active":"");});}
+function mRenderStep(id){
+  const step=mCase.steps[id]; mStep++; mPips();
+  document.getElementById("mStepLabel").textContent=step.label;
+  document.getElementById("mBody").innerHTML=`<div class="question">${step.q}</div>${step.ctx?`<div class="context">${step.ctx}</div>`:'<div style="height:6px"></div>'}
+    ${step.opts.map((o,oi)=>`<button class="opt" onclick="mChoose('${id}',${oi})"><div class="ico">${o.ico}</div><div>
+      <div class="ti">${o.title}${o.cost?` <span class="cost">${o.cost}</span>`:""}</div>
+      <div class="de">${o.desc}</div>${o.consequence?`<div class="consequence">⚠ ${o.consequence}</div>`:""}
+      <span class="tag-mini">${o.tag}</span></div></button>`).join("")}`;
+}
+function mChoose(stepId,oi){
+  const o=mCase.steps[stepId].opts[oi];
+  mRoute.push(o.crumb);
+  document.getElementById("mCrumbs").innerHTML=mRoute.map((c,i)=>`<span>${i+1}</span> ${c}`).join("  →  ");
+  if(o.next===null){ mRecap(); } else { mRenderStep(o.next); }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+const NOTES={
+"Camuflaje c/extracción":"Compensas la base ósea con extracción; vigila no protruir el perfil ni sobre-retraer.",
+"No-extracción":"Conservas unidades; recuerda que sin anclaje parte de la corrección será proclinación.",
+"Vía quirúrgica":"Tratas la causa esquelética; asegúrate de que la severidad lo justifique (no sobretrates un borderline).",
+"TPA+Nance":"Buen refuerzo de rotación y transversal, pero débil como tope A-P: planea algo de pérdida.",
+"TADs":"Anclaje absoluto y sin cooperación, a cambio de costo y ~10–20% de falla. Resérvalo para demanda alta.",
+"Sin anclaje":"Barato y simple, pero aceptas pérdida de anclaje: el resultado AP es menos predecible.",
+"Distal. c/TADs":"Distalización predecible; con terceros molares presentes, ojo con el tope anatómico.",
+"Carriere":"Corrección Clase II previa cómoda, con cooperación moderada de elásticos.",
+"Elásticos II":"Económico pero dependiente del paciente; extruye molar y proclina el frente.",
+"Descomp. pre-Qx":"Protocolo clásico: alinea y descompensa antes de operar.",
+"Surgery-first":"Aprovechas el fenómeno acelerador, a cambio de más incertidumbre inicial.",
+"Camuflaje-espera":"Avanzas sin cerrar la puerta quirúrgica; pragmático.",
+"Pausa + ligeras":"Priorizas la raíz sobre el tiempo: prudente ante reabsorción.",
+"Continúo c/control":"Mantienes ritmo vigilando de cerca; aceptable si la reabsorción es leve y estable.",
+"Segmentada":"Rediseñas para descargar los incisivos comprometidos; buen recurso técnico.",
+"Extracción PM":"Resuelve el déficit sin proclinar de más; adecuado para 9 mm con perfil recto.",
+"IPR":"Aporta pocos milímetros; por sí solo no cubre 9 mm.",
+"Expansión":"Cuidado: 9 mm de desarrollo de arco puede salir del hueso basal y recidivar.",
+"Refuerzo":"Controlas la pérdida de anclaje al cerrar; buena elección en extracción.",
+"Recíproco":"Ambos segmentos se mueven; válido si no necesitas el molar quieto.",
+"Sin refuerzo":"Riesgo de que el molar migre y el frente no alinee del todo.",
+"IPR limitado":"Compromiso realista; aceptar un leve residual es honesto.",
+"IPR+expansión":"Repartes el espacio entre fuentes; razonable si mides los límites.",
+"Reconsiderar ext.":"Replanteo válido: el déficit grande a menudo pide extracción.",
+"Contención transversal":"Prudente: lo expandido tiende a volver.",
+"Retenedor estándar":"Contención corta tras expansión = alto riesgo de recidiva.",
+"Fibrotomía":"Reduce específicamente la recidiva rotacional.",
+"Barra fija 3-3":"Máxima estabilidad inferior, a menudo indefinida.",
+"Hawley":"Depende del uso del paciente.",
+"Mínima":"Alto riesgo de recidiva del apiñamiento inferior.",
+"Intrusión c/TADs":"Aquí el TAD sí aporta capacidad real: intrusión molar pura.",
+"Control vertical":"Conservador y sensato para 3 mm dentoalveolar.",
+"Cirugía":"En casos leves suele ser sobretratamiento; reserva para discrepancias marcadas.",
+"Planeación":"Evitar la proximidad radicular es clave al colocar TADs.",
+"Carga progresiva":"Fuerzas controladas reducen la falla y la reabsorción.",
+"Fuerza alta":"Sobrecargar aumenta la falla del TAD y el riesgo radicular.",
+"Evitar extrusión post.":"Correcto: la extrusión posterior reabre la mordida.",
+"Extrusión anterior":"Cierre aparente que tiende a ser inestable.",
+"Contención + hábitos":"Imprescindible: la mordida abierta recidiva mucho.",
+"Estándar":"Sin control del patrón vertical, alta recidiva.",
+"Sin control":"Riesgo alto de reapertura.",
+"Camuflaje":"Compensa dentro de límites; vigila dehiscencia y crecimiento residual.",
+"Ortopedia":"Con crecimiento casi completo, la máscara facial ya no aplica.",
+"Límite periodontal":"No descompensar de más protege la tabla ósea.",
+"Monitorear crecimiento":"Sensato: el mandibular puede seguir y recidivar.",
+"Retroclinar máx.":"Retroclinar de más adelgaza la tabla y arriesga recesión.",
+"Monitorear":"Esperar la definición del crecimiento es prudente en III leve.",
+"Cirugía a futuro":"Plan válido si el cuadro progresa.",
+"Informar + monitorear":"Consentimiento y seguimiento: lo correcto ante crecimiento incierto.",
+"Tratar ya":"Si el mandibular sigue creciendo, el resultado recidiva.",
+"Diferir":"Esperar del todo es conservador; asegúrate de no perder la ventana."
+};
+function mRecap(){
+  document.getElementById("mRecapTitle").textContent=mCase.title;
+  document.getElementById("mCongrats").innerHTML="¡Bien! Completaste el caso con <b>"+mRoute.length+" decisiones</b>. No hay una ruta única correcta — aquí va un comentario sobre cada elección:";
+  document.getElementById("mRoute").innerHTML=mRoute.map((c,i)=>{
+    const note=NOTES[c]||"";
+    return `<div class="rstep"><span class="rn">${i+1}</span><div><b>${c}</b>${note?`<div class="rnote">${note}</div>`:""}</div></div>`;
+  }).join("");
+  document.getElementById("mKey").innerHTML="<b>Punto clave:</b> "+mCase.key;
+  document.getElementById("mComment").value="";
+  document.getElementById("mOverlay").classList.add("show");
+}
+function closeRecap(){document.getElementById("mOverlay").classList.remove("show");}
+
+/* ---------- ANCLAJE ---------- */
+const AKIND={0:{k:"cap",b:"Capacidad nueva"},1:{k:"conv",b:"Conveniencia"},2:{k:"moda",b:"Moda / innecesario"}};
+const AOPTS=["Capacidad nueva — no existía sin él","Conveniencia / predictibilidad — había alternativa","Innecesario — moda"];
+const ACASES=[
+  {sc:"Biprotrusión bimaxilar en adulto. Extracción de 4 premolares. Máxima retracción del frente.",dm:"Anclaje crítico",c:1,w:"Anclaje crítico, pero no capacidad nueva: se hacía con Tweed, headgear y retracción segmentada. El TAD quita la cooperación del headgear y da predictibilidad.",bf:"Tweed + headgear + mecánica segmentada."},
+  {sc:"Mordida abierta anterior dentoalveolar. Intruir molares para autorrotar la mandíbula.",dm:"Movimiento vertical puro",c:0,w:"Aquí sí: la intrusión molar pura no existe con anclaje dentario. Antes era cirugía o control vertical poco predecible.",bf:"Bloques posteriores + tiro alto, o cirugía."},
+  {sc:"Apiñamiento moderado, Clase II leve, por desarrollo de arco. Buen periodonto.",dm:"Anclaje mínimo",c:2,w:"Demanda baja: el balance recíproco es aceptable. Meter un TAD es costo y riesgo por cero beneficio.",bf:"Nada. Se resuelve sin refuerzo."},
+  {sc:"Ausencia antigua de primer molar inferior. Protraer el segundo molar sin retraer el frente.",dm:"Protracción contra anclaje",c:1,w:"Difícil convencionalmente, pero no imposible: resortes lentos o prótesis. El TAD da protracción limpia — conveniencia fuerte.",bf:"Resortes de protracción, o prótesis."},
+  {sc:"Sobremordida profunda. Intruir incisivos inferiores para abrir la mordida.",dm:"Intrusión factible",c:2,w:"El arco de intrusión de Burstone lo resuelve. El TAD solo aporta si la intrusión debe ser grande/pura; si no, es moda.",bf:"Arco de intrusión / utility arch."},
+  {sc:"Clase II leve. Buscas algo de distalización superior. Terceros molares presentes.",dm:"Distalización moderada",c:1,w:"Se hacía con pendulum, headgear o Carriere. El TAD la vuelve predecible. Con terceros molares presentes, el tope anatómico limita la distalización, con TAD o sin él.",bf:"Pendulum, headgear, Carriere."},
+  {sc:"Asimetría con línea media desviada y espacio unilateral. Corregir sin empeorar el lado sano.",dm:"Mecánica asimétrica",c:1,w:"La reacción recíproca empeora el lado sano; el TAD unilateral la rompe. Pero se hacía con headgear asimétrico y elásticos cruzados.",bf:"Headgear asimétrico, elásticos cruzados."},
+  {sc:"Canino incluido alto que requiere tracción sin mover los dientes vecinos.",dm:"Tracción sin reciprocidad",c:1,w:"Se traccionaba anclando en el arco o dientes vecinos, con algo de efecto recíproco. El TAD da tracción limpia — conveniencia.",bf:"Tracción con arco de anclaje / botón y ligadura."},
+  {sc:"Molar inferior mesioangulado a enderezar antes de una prótesis, sin extruirlo.",dm:"Enderezamiento controlado",c:1,w:"Los resortes de enderezamiento lo hacían, con tendencia a extruir. El TAD permite enderezar e intruir a la vez — conveniencia útil.",bf:"Resortes de enderezamiento (uprighting springs)."},
+  {sc:"Plano oclusal canteado: una hemiarcada más extruida que la otra. Intrusión unilateral.",dm:"Intrusión asimétrica",c:0,w:"La intrusión unilateral pura sin efecto recíproco sobre el lado sano es muy difícil sin anclaje esquelético — se acerca a capacidad.",bf:"Opciones limitadas o cirugía; resultados poco predecibles."}
+];
+let aCorrect=0;const aCounts={cap:0,conv:0,moda:0};
+(function buildAnchor(){
+  document.getElementById("aTotal").textContent=ACASES.length;
+  const host=document.getElementById("aCases");
+  ACASES.forEach((c,ci)=>{const K=AKIND[c.c];const el=document.createElement("div");el.className="acase";
+    el.innerHTML=`<div class="cn"><span>Caso ${ci+1}</span><span class="demand">${c.dm}</span></div><div class="sc">${c.sc}</div><div class="qprompt">El TAD aquí, ¿qué es?</div>
+      <div class="opts">${AOPTS.map((o,i)=>`<button class="o" data-c="${ci}" data-i="${i}"><span class="k">${String.fromCharCode(65+i)}</span><span>${o}</span></button>`).join("")}</div>
+      <div class="averdict ${K.k}" id="av${ci}"><span class="badge">${K.b}</span><div>${c.w}</div><div class="before"><b>Antes se resolvía con:</b> ${c.bf}</div></div>`;
+    host.appendChild(el);});
+  host.addEventListener("click",e=>{const btn=e.target.closest(".o");if(!btn)return;const ci=+btn.dataset.c,i=+btn.dataset.i,c=ACASES[ci],card=btn.closest(".acase");
+    if(card.dataset.done)return;card.dataset.done="1";const ok=i===c.c;if(ok)aCorrect++;aCounts[AKIND[c.c].k]++;
+    card.querySelectorAll(".o").forEach(b=>{const idx=+b.dataset.i;b.disabled=true;if(idx===c.c)b.classList.add("correct");if(idx===i&&!ok)b.classList.add("wrong");});
+    document.getElementById("av"+ci).classList.add("show");document.getElementById("aScore").textContent=aCorrect;
+    const done=document.querySelectorAll(".acase[data-done]").length;
+    if(done===ACASES.length){document.getElementById("aTally").innerHTML=`<span>Aciertos <b>${aCorrect}/${ACASES.length}</b></span><span>Balance: <b>${aCounts.cap}</b> capacidad · <b>${aCounts.conv}</b> conveniencia · <b>${aCounts.moda}</b> moda</span>`;}
+  });
+})();
+</script>
+</body>
+</html>
